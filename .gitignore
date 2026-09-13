@@ -1,0 +1,51 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Environments
+.env
+.venv
+env/
+venv/
+
+# SQLite databases & logs
+*.sqlite
+*.sqlite3
+*.db
+*.log
+bore.log
+cloudflared.log
+cf-ssh.log
+cf-web.log
+current-url.txt
+
+# Keys and credentials
+*.pem
+*.key
+*.pub
+*.asc
+!/docs/*.md
+id_rsa*
+id_ed25519*
+msmtprc
+.msmtprc
+
+# Cloudflare & Tunnel credential files
+*.json
+!/package.json
+.cloudflared/
+
+# Operating System Files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE & Editors
+.vscode/
+.idea/
+*.swp
+*.swo
