@@ -1,0 +1,27 @@
+# Cloudflare Named Tunnel Configuration
+# Location on phone: ~/.cloudflared/config.yml (or /home/kali/.cloudflared/config.yml)
+#
+# Prerequisite:
+# 1. cloudflared tunnel login
+# 2. cloudflared tunnel create j7prime
+# 3. Fill in your tunnel ID and credentials file path below:
+
+tunnel: YOUR_TUNNEL_UUID_HERE
+credentials-file: /data/data/com.termux/files/home/.cloudflared/YOUR_TUNNEL_UUID_HERE.json
+
+# Traffic routing rules
+ingress:
+  # Route 1: Public Web Server (Nginx Reverse Proxy)
+  - hostname: server.yourdomain.com
+    service: http://localhost:8080
+
+  # Route 2: Direct Flask REST API
+  - hostname: api.yourdomain.com
+    service: http://localhost:5000
+
+  # Route 3: Secure SSH via Cloudflare Access (No open router ports)
+  - hostname: ssh.yourdomain.com
+    service: tcp://localhost:8022
+
+  # Default Catch-all rule (Mandatory for Cloudflare tunnels)
+  - service: http_status:404
