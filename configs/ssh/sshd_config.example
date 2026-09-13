@@ -1,0 +1,22 @@
+# Termux OpenSSH Server Configuration
+# Location on phone: $PREFIX/etc/ssh/sshd_config
+
+# Default unprivileged port for Termux
+Port 8022
+
+# Network listening address (0.0.0.0 listens on all interfaces: Wi-Fi, hotspot, Tailscale)
+ListenAddress 0.0.0.0
+ListenAddress ::
+
+# Security settings
+PermitRootLogin yes
+PasswordAuthentication yes
+PubkeyAuthentication yes
+AuthorizedKeysFile .ssh/authorized_keys
+
+# Keep connections alive over mobile network drops
+ClientAliveInterval 30
+ClientAliveCountMax 5
+
+# Subsystems
+Subsystem sftp /data/data/com.termux/files/usr/libexec/sftp-server

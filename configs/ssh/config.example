@@ -1,0 +1,43 @@
+# Client SSH Configuration File
+# Save this file to:
+# Windows: C:\Users\<YourUsername>\.ssh\config
+# Linux/macOS: ~/.ssh/config
+#
+# Ensure proper permissions:
+# chmod 600 ~/.ssh/config
+
+# -------------------------------------------------------------
+# 1. Local Wi-Fi / Hotspot Connection (Fastest)
+# -------------------------------------------------------------
+Host myphone-local
+    HostName 10.44.153.44              # Replace with current phone Wi-Fi/Hotspot IP
+    User u0_a176                       # Run `whoami` in Termux to confirm
+    Port 8022                          # Termux OpenSSH default port
+    ServerAliveInterval 30
+    ServerAliveCountMax 3
+
+# -------------------------------------------------------------
+# 2. Remote Access via Tailscale VPN Mesh (Recommended Anywhere)
+# -------------------------------------------------------------
+Host myphone-tailscale
+    HostName 100.x.y.z                 # Replace with phone's 100.x.y.z Tailscale IP
+    User u0_a176
+    Port 8022
+    ServerAliveInterval 30
+    ServerAliveCountMax 3
+
+# -------------------------------------------------------------
+# 3. Remote Access via Cloudflare Tunnel TCP Proxy (Zero Cards Needed)
+# -------------------------------------------------------------
+Host myphone-cloudflare
+    HostName ssh.yourdomain.com        # Or temporary Cloudflare tunnel hostname
+    User u0_a176
+    ProxyCommand cloudflared access ssh --hostname %h
+
+# -------------------------------------------------------------
+# Default Shortcut Alias
+# -------------------------------------------------------------
+Host myphone
+    HostName 10.44.153.44              # Updated dynamically or set to local/tailscale IP
+    User u0_a176
+    Port 8022
