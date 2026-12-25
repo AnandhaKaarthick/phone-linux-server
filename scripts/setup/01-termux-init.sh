@@ -21,8 +21,8 @@ echo "[*] Updating package index..."
 pkg update -y && pkg upgrade -y
 
 # 4. Install essential packages
-echo "[*] Installing baseline packages (openssh, curl, wget, git, proot-distro)..."
-pkg install -y openssh termux-api net-tools curl wget git proot-distro nano jq msmtp ca-certificates
+echo "[*] Installing baseline packages (openssh, proot-distro, tmux, curl, wget, git)..."
+pkg install -y openssh termux-api net-tools curl wget git proot-distro tmux nano jq ca-certificates
 
 # 5. Configure SSH User Password
 echo "--------------------------------------------------------"

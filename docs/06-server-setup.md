@@ -64,7 +64,7 @@ server {
     }
 
     location /static {
-        alias /home/kali/projects/static;
+        alias /root/projects/static;
     }
 }
 ```
@@ -80,7 +80,7 @@ sudo nginx
 ## 3. Running Gunicorn WSGI
 From your project directory:
 ```bash
-cd ~/projects/name-collector
+cd /root/projects/my-app
 gunicorn --bind 0.0.0.0:5000 --workers 2 --daemon app:app
 ```
 - `--bind 0.0.0.0:5000`: Listens on local port 5000 for Nginx.

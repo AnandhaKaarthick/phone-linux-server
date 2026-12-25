@@ -107,10 +107,10 @@ apt install -y \
 Because PRoot operates without kernel root capabilities, certain low-level system operations behave differently:
 
 ### A. Network Scanning with Nmap
-- **Problem**: Raw ICMP/SYN scanning (`nmap -sS`) requires kernel raw sockets (`AF_INET, SOCK_RAW`), which are blocked by Android permissions.
-- **Solution**: Use **TCP Connect Scan** (`-sT`):
+- **Problem**: Raw ICMP/SYN scanning (`nmap -sS`) requires kernel raw sockets (`AF_INET, SOCK_RAW`), and Nmap may also print `setup_target: failed to determine route to 127.0.0.1` because Android restricts `/proc/net/route`.
+- **Solution**: Use **TCP Connect Scan** (`-sT`) with `--unprivileged` (and `-Pn` if needed):
   ```bash
-  nmap -sT -p 1-1000 192.168.1.1
+  nmap -sT -Pn --unprivileged -p 8022,8080 127.0.0.1
   ```
   This completes the full TCP 3-way handshake via standard userspace sockets.
 

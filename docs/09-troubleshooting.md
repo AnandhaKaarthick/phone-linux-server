@@ -72,10 +72,17 @@ This document compiles the actual technical roadblocks, error messages, and veri
   sudo nginx
   ```
 
-### Issue 3.3: `Cannot start unit with --now when systemd is not running, ignoring`
-- **Symptom**: `systemctl start <service>` or `service <service> start` fails.
-- **Cause**: Android does not use `systemd` as its init system (it uses Android `init`). PRoot containers do not have a running systemd daemon.
-- **Fix**: Launch services directly as foreground or daemon processes (e.g. `nginx`, `gunicorn --daemon ...`, or via `tmux`).
+### Issue 3.3: `Cannot start unit with --now when systemd is not running, ignoring` & `proot --kill-on-exit`
+- **Symptom**: `systemctl start <service>` fails, and services backgrounded inside `proot-distro login ubuntu -- <cmd>` stop as soon as the command exits.
+- **Cause**: Android does not use `systemd`, and `proot-distro` launches containers with `--kill-on-exit`, killing child processes once the `proot` parent exits.
+- **Fix**: Run long-lived services in the foreground (`nginx -g "daemon off;"`) inside a persistent Termux `tmux` session:
+  ```bash
+  tmux new-session -d -s ubuntu-web "proot-distro login ubuntu --kernel 3.18.91 -- /root/bin/start-server.sh"
+  ```
+
+### Issue 3.4: `cloudflared` crashes with `futexwakeup returned -38` (`ENOSYS`) in Ubuntu PRoot
+- **Symptom**: Newer Go binaries inside `proot-distro` crash on older Android 3.18 kernels because `proot-distro` spoofs a `6.x` kernel string, causing Go to call `futex_time64`.
+- **Fix**: Pass `--kernel 3.18.91` to `proot-distro login ubuntu` and use `cloudflared` `2026.7.3` (`cloudflared-linux-arm`).
 
 ### Issue 3.4: `ps: Unable to get system boot time`
 - **Symptom**: Running `ps` in PRoot outputs a warning.

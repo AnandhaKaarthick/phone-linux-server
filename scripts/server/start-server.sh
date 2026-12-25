@@ -1,34 +1,23 @@
 #!/bin/bash
 # ==============================================================================
-# Start Web Server Stack (Run inside Kali NetHunter PRoot or via nh -c)
+# Start Web Server Stack (Run inside Ubuntu container via tmux + proot-distro)
 # ==============================================================================
 
 set -e
 
-PROJECT_DIR="$HOME/projects/name-collector"
-LOG_DIR="$HOME/logs"
-mkdir -p "$LOG_DIR"
+LOG_DIR="/root/logs"
+PROJECT_DIR="${PROJECT_DIR:-}"
+mkdir -p "$LOG_DIR" /root/projects/static
 
-echo "[+] Starting Phone Linux Web Server stack..."
+echo "[+] Starting Phone Ubuntu Web Server stack..."
 
-# 1. Update DNS resolvers if network changed
-echo "nameserver 8.8.8.8" | sudo tee /etc/resolv.conf > /dev/null
-echo "nameserver 8.8.4.4" | sudo tee -a /etc/resolv.conf > /dev/null
+# 1. Update DNS resolvers
+echo "nameserver 8.8.8.8" > /etc/resolv.conf
+echo "nameserver 8.8.4.4" >> /etc/resolv.conf
 
-# 2. Start or reload Nginx Reverse Proxy
-if ! pgrep -x "nginx" > /dev/null; then
-    sudo nginx
-    echo "[+] Nginx started on port 8080."
-else
-    sudo nginx -s reload
-    echo "[*] Nginx reloaded."
-fi
-
-# 3. Terminate existing Gunicorn instances
-pkill -f "gunicorn.*app:app" || true
-
-# 4. Start Gunicorn WSGI in background
-if [ -d "$PROJECT_DIR" ]; then
+# 2. Optional Gunicorn WSGI if PROJECT_DIR is provided and contains app.py
+if [ -n "$PROJECT_DIR" ] && [ -f "$PROJECT_DIR/app.py" ]; then
+    pkill -f "gunicorn.*app:app" 2>/dev/null || true
     cd "$PROJECT_DIR"
     gunicorn --bind 0.0.0.0:5000 \
              --workers 2 \
@@ -37,20 +26,15 @@ if [ -d "$PROJECT_DIR" ]; then
              --daemon \
              app:app
     echo "[+] Gunicorn WSGI running on 127.0.0.1:5000 (2 workers)."
-else
-    echo "[-] Warning: $PROJECT_DIR not found. Skipping Gunicorn."
 fi
 
-# 5. Optional Cloudflare quick tunnel for instant public HTTPS URL
-if command -v cloudflared &> /dev/null; then
-    pkill -f "cloudflared tunnel" || true
-    cloudflared tunnel --url http://localhost:5000 > "$LOG_DIR/cloudflared.log" 2>&1 &
-    echo "[+] Cloudflare tunnel launching. Checking for public URL in 10 seconds..."
-    sleep 10
-    URL=$(grep -o 'https://.*trycloudflare.com' "$LOG_DIR/cloudflared.log" | tail -n 1)
-    echo "=========================================================="
-    echo " Live Public URL: ${URL:-Starting up, check logs/cloudflared.log}"
-    echo "=========================================================="
+# 3. Optional Cloudflare quick tunnel for instant public HTTPS URL
+if [ "${1:-}" = "--tunnel" ] && command -v cloudflared >/dev/null 2>&1; then
+    pkill -f "cloudflared tunnel" 2>/dev/null || true
+    cloudflared tunnel --url http://localhost:8080 > "$LOG_DIR/cloudflared.log" 2>&1 &
+    echo "[+] Cloudflare tunnel launching..."
 fi
 
-echo "[+] All services operational."
+# 4. Run Nginx in foreground so proot --kill-on-exit stays alive
+echo "[+] Starting Nginx in foreground on port 8080..."
+exec nginx -g "daemon off;"

@@ -1,14 +1,14 @@
 # 📱 Phone Linux Server — Samsung Galaxy J7 Prime
 
 [![Platform](https://img.shields.io/badge/Platform-Android_8.1-3DDC84?style=flat&logo=android&logoColor=white)](docs/02-android-setup.md)
-[![OS](https://img.shields.io/badge/OS-Kali_NetHunter-557C94?style=flat&logo=kalilinux&logoColor=white)](docs/04-kali-nethunter.md)
-[![Web Server](https://img.shields.io/badge/Server-Nginx_+_Gunicorn-009639?style=flat&logo=nginx&logoColor=white)](docs/06-server-setup.md)
+[![Server OS](https://img.shields.io/badge/Server-Ubuntu_LTS-E95420?style=flat&logo=ubuntu&logoColor=white)](docs/06-server-setup.md)
+[![Security Lab](https://img.shields.io/badge/Security-Kali_NetHunter-557C94?style=flat&logo=kalilinux&logoColor=white)](docs/04-kali-nethunter.md)
+[![Web Server](https://img.shields.io/badge/Proxy-Nginx_+_Gunicorn-009639?style=flat&logo=nginx&logoColor=white)](docs/06-server-setup.md)
 [![Backend](https://img.shields.io/badge/Backend-Python_Flask-000000?style=flat&logo=flask&logoColor=white)](projects/name-collector/app.py)
-[![Database](https://img.shields.io/badge/Database-SQLite3-003B57?style=flat&logo=sqlite&logoColor=white)](projects/name-collector/README.md)
-[![Remote Access](https://img.shields.io/badge/Tunnel-Cloudflare_+_Tailscale-F38020?style=flat&logo=cloudflare&logoColor=white)](docs/07-remote-access.md)
+[![Remote Access](https://img.shields.io/badge/Tunnel-Tailscale_+_Cloudflare-F38020?style=flat&logo=cloudflare&logoColor=white)](docs/07-remote-access.md)
 [![License](https://img.shields.io/badge/License-MIT-red.svg)](LICENSE)
 
-> Transform an old, retired smartphone into a high-efficiency, 24/7 self-hosted micro-server running **Kali NetHunter Rootless**, an **Nginx + Gunicorn + Flask** production web stack with **SQLite**, and global remote access via **Cloudflare Tunnels** and **Tailscale** — with zero open router ports and zero cost.
+> Transform an old, retired smartphone into a 24/7 self-hosted micro-server with a clean **dual-container architecture**: **Ubuntu LTS (`proot-distro`)** for your production **Nginx + Gunicorn + Flask** server, and **Kali NetHunter Rootless (`nh`)** isolated as an on-demand security lab — accessed over **Tailscale** and **Cloudflare Tunnels** with zero open router ports.
 
 ---
 
@@ -66,7 +66,7 @@ The primary server node in this project was built on a **Samsung Galaxy J7 Prime
                                          │
                    ┌─────────────────────┴─────────────────────┐
                    │                                           │
-         Cloudflare Tunnel (HTTPS)                   Tailscale Mesh (WireGuard)
+         Tailscale VPN (Private SSH)                 Cloudflare Tunnel (HTTPS)
                    │                                           │
                    ▼                                           ▼
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -74,34 +74,20 @@ The primary server node in this project was built on a **Samsung Galaxy J7 Prime
 │                             Android 8.1 Host OS                             │
 │                                                                             │
 │  ┌───────────────────────────────────────────────────────────────────────┐  │
-│  │                              TERMUX                                   │  │
-│  │  - CPU Wake Lock active (`termux-wake-lock`)                          │  │
-│  │  - OpenSSH Server listening on Port 8022                              │  │
-│  │  - Termux:Boot automated startup sequence (`start.sh`)                │  │
-│  │  - Outbound alerts via msmtp (Gmail SMTP)                             │  │
+│  │                       TERMUX (Doorway & Supervisor)                   │  │
+│  │  - CPU Wake Lock (`termux-wake-lock`)                                 │  │
+│  │  - OpenSSH Server on Port 8022 (`sshd`)                               │  │
+│  │  - Termux:Boot auto-start (`~/.termux/boot/start.sh`)                 │  │
 │  │                                                                       │  │
-│  │  ┌─────────────────────────────────────────────────────────────────┐  │  │
-│  │  │                KALI NETHUNTER (PROOT ARM64)                     │  │  │
-│  │  │                                                                 │  │  │
-│  │  │   Port 8080                                                     │  │  │
-│  │  │   ┌──────────────────────────────────────────────────────────┐  │  │  │
-│  │  │   │                Nginx Reverse Proxy                       │  │  │  │
-│  │  │   └────────────────────────────┬─────────────────────────────┘  │  │  │
-│  │  │                                │ proxy_pass                     │  │  │
-│  │  │   Port 5000                    ▼                                │  │  │
-│  │  │   ┌──────────────────────────────────────────────────────────┐  │  │  │
-│  │  │   │            Gunicorn WSGI Server (2 Workers)              │  │  │  │
-│  │  │   └────────────────────────────┬─────────────────────────────┘  │  │  │
-│  │  │                                │ WSGI                           │  │  │
-│  │  │                                ▼                                │  │  │
-│  │  │   ┌──────────────────────────────────────────────────────────┐  │  │  │
-│  │  │   │             Flask Python REST API Application            │  │  │  │
-│  │  │   │      SQLite3 Database (Flask-SQLAlchemy `names.db`)      │  │  │  │
-│  │  │   └──────────────────────────────────────────────────────────┘  │  │  │
-│  │  │                                                                 │  │  │
-│  │  │   Security & System Auditing Tools:                             │  │  │
-│  │  │   Nmap (-sT), Hydra, Sqlmap, Tcpdump, Netcat-OpenBSD, Tmux      │  │  │
-│  │  └─────────────────────────────────────────────────────────────────┘  │  │
+│  │  ┌─────────────────────────────────┐  ┌────────────────────────────┐  │  │
+│  │  │  UBUNTU LTS (`proot-distro`)    │  │  KALI NETHUNTER (`nh`)     │  │  │
+│  │  │  [Dedicated Production Server]  │  │  [Isolated Security Lab]   │  │  │
+│  │  │                                 │  │                            │  │  │
+│  │  │  • Nginx Reverse Proxy (:8080)  │  │  • Nmap (-sT), Hydra       │  │  │
+│  │  │  • Gunicorn WSGI (:5000)        │  │  • Sqlmap, Tcpdump, Nc     │  │  │
+│  │  │  • Flask / Python Apps          │  │  • Whois, Dig, Tmux        │  │  │
+│  │  │  • Cloudflared Tunnel           │  │  (0 MB RAM when idle)      │  │  │
+│  │  └─────────────────────────────────┘  └────────────────────────────┘  │  │
 │  └───────────────────────────────────────────────────────────────────────┘  │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -182,25 +168,24 @@ phone-linux-server/
    *(Or clone this repository and run `bash scripts/setup/01-termux-init.sh`)*.
 3. Note your phone's IP and Termux username (`whoami`).
 
-### Step 3: Install Kali Linux & Web Stack
+### Step 3: Install Ubuntu Server & Kali Security Lab
 ```bash
-# Install Kali NetHunter Rootless & fix GPG keys:
-bash scripts/setup/02-install-nethunter.sh
-
-# Install security and networking tools:
-bash scripts/setup/03-install-tools.sh
-
-# Install Nginx, Gunicorn, and Flask:
+# Install dedicated Ubuntu LTS production server (Nginx, Gunicorn, Flask, Cloudflared):
 bash scripts/setup/04-install-server.sh
+
+# (Optional) Install isolated Kali NetHunter security lab & tools:
+bash scripts/setup/02-install-nethunter.sh
+bash scripts/setup/03-install-tools.sh
 ```
 
 ### Step 4: Start the Server & Expose to Internet
-Inside your Kali container (`proot-distro login kali`):
+Inside your Ubuntu container (`proot-distro login ubuntu`):
 ```bash
-bash scripts/server/start-server.sh
+bash /root/bin/start-server.sh            # Start Nginx on :8080
+bash /root/bin/start-server.sh --tunnel   # Also expose public HTTPS via Cloudflare
 ```
-- Open on local network: `http://<PHONE-IP>:8080`
-- Open public HTTPS URL: View terminal output or `cat ~/logs/cloudflared.log`!
+- Open on Tailscale / local network: `http://<PHONE-IP>:8080`
+- Enter your isolated security lab anytime from Termux with: `nh`
 
 ---
 

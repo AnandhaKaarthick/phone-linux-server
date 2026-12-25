@@ -1,18 +1,18 @@
 #!/data/data/com.termux/files/usr/bin/sh
 # ==============================================================================
-# Step 3: Install Security, Networking & Programming Tools in Kali Linux
+# Step 3: Install Security & Networking Tools in Kali NetHunter (nh)
 # ==============================================================================
 
 set -e
 
-echo "[+] Installing tools inside Kali Linux environment..."
+echo "[+] Installing security tools inside Kali NetHunter (nh)..."
 
-proot-distro login kali -- /bin/bash -c "
+nh -r '
     set -e
-    apt update -y && apt upgrade -y
+    apt-get update -y && apt-get upgrade -y
 
     # Install networking, analysis, and security auditing tools
-    apt install -y \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y \
         nmap \
         hydra \
         sqlmap \
@@ -28,9 +28,7 @@ proot-distro login kali -- /bin/bash -c "
         tmux \
         python3 \
         python3-pip \
-        python3-venv \
-        sudo \
         procps
 
-    echo '[+] Base security tools successfully installed.'
-"
+    echo "[+] Security tools successfully installed in Kali."
+'
